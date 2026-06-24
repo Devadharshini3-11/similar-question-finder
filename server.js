@@ -320,6 +320,13 @@ app.get('/api/stats', authenticateToken, (req, res) => {
         res.status(500).json({ error: 'Failed to fetch statistics.' });
     }
 });
+app.get('/api/admin/users', authenticateToken, (req, res) => {
+    const users = db.prepare(
+        "SELECT id, username, email, created_at FROM users"
+    ).all();
+
+    res.json(users);
+});
 
 // ----------------------------------------------------
 // FRONTEND ROUTING
