@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Q-Finder // AI-Powered Similar Question Hub</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Blur Decorative Elements -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast hidden">
+        <i id="toast-icon" class="fas fa-info-circle"></i>
+        <span id="toast-message">Notification message here</span>
+    </div>
+
+    <!-- AUTHENTICATION SCREEN -->
+    <div id="auth-screen" class="auth-container">
+        <div class="auth-card glass-panel">
+            <div class="auth-header">
+                <div class="logo">
+                    <span class="logo-icon"><i class="fas fa-brain-circuit"></i></span>
+                    <span class="logo-text">Q-Finder<span class="accent-dot">.</span></span>
+                </div>
+                <p class="auth-subtitle">AI-Powered Similar Question Finder & Auto-Tagging Hub</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form">
+                <h2 class="form-title">Welcome Back</h2>
+                <p class="form-desc">Log in to search questions and training classes.</p>
+                
+                <div class="form-group">
+                    <label for="login-email"><i class="fas fa-envelope"></i> Email Address</label>
+                    <input type="email" id="login-email" placeholder="name@example.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="login-password"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="login-password" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    <span>Log In</span> <i class="fas fa-sign-in-alt"></i>
+                </button>
+                
+                <p class="auth-switch">
+                    Don't have an account? <a href="#" id="show-signup">Sign up for free</a>
+                </p>
+            </form>
+
+            <!-- Signup Form -->
+            <form id="signup-form" class="auth-form hidden">
+                <h2 class="form-title">Create Account</h2>
+                <p class="form-desc">Get started with automatic question sorting.</p>
+
+                <div class="form-group">
+                    <label for="signup-username"><i class="fas fa-user"></i> Username</label>
+                    <input type="text" id="signup-username" placeholder="johndoe" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="signup-email"><i class="fas fa-envelope"></i> Email Address</label>
+                    <input type="email" id="signup-email" placeholder="name@example.com" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="signup-password"><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="signup-password" placeholder="Min. 6 characters" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                    <span>Create Account</span> <i class="fas fa-user-plus"></i>
+                </button>
+                
+                <p class="auth-switch">
+                    Already have an account? <a href="#" id="show-login">Log back in</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN DASHBOARD SCREEN (HIDDEN BY DEFAULT) -->
+    <div id="app-screen" class="app-container hidden">
+        
+        <!-- Header / Navigation -->
+        <header class="main-header glass-panel">
+            <div class="header-left">
+                <div class="logo">
+                    <span class="logo-icon"><i class="fa-solid fa-microchip"></i></span>
+                    <span class="logo-text">Q-Finder<span class="accent-dot">.</span></span>
+                </div>
+                <div class="badge ml-badge">
+                    <span class="pulse-dot"></span> Local NLP Active
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <div class="user-profile">
+                    <i class="fas fa-user-circle avatar"></i>
+                    <span id="user-display-name">Username</span>
+                </div>
+                <button id="logout-btn" class="btn btn-secondary btn-sm">
+                    <i class="fas fa-sign-out-alt"></i> <span>Log Out</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats Counter Dashboard Row -->
+        <section class="stats-row">
+            <div class="stat-card glass-panel">
+                <div class="stat-icon icon-blue"><i class="fas fa-database"></i></div>
+                <div class="stat-content">
+                    <span class="stat-label">Total Questions</span>
+                    <span id="stat-total-questions" class="stat-value">0</span>
+                </div>
+            </div>
+            <div class="stat-card glass-panel">
+                <div class="stat-icon icon-purple"><i class="fas fa-tags"></i></div>
+                <div class="stat-content">
+                    <span class="stat-label">Active Categories</span>
+                    <span id="stat-active-categories" class="stat-value">0</span>
+                </div>
+            </div>
+            <div class="stat-card glass-panel">
+                <div class="stat-icon icon-green"><i class="fas fa-users"></i></div>
+                <div class="stat-content">
+                    <span class="stat-label">System Users</span>
+                    <span id="stat-total-users" class="stat-value">0</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Workspace -->
+        <main class="workspace-grid">
+            
+            <!-- Left Column: Controls and Input -->
+            <div class="workspace-sidebar">
+                
+                <!-- Add Question Form -->
+                <div class="card glass-panel">
+                    <div class="card-header">
+                        <h3><i class="fas fa-plus-circle"></i> Add Study Question</h3>
+                    </div>
+                    <form id="add-question-form" class="card-body">
+                        <div class="form-group">
+                            <label for="question-text">Study Question Text</label>
+                            <textarea id="question-text" rows="4" placeholder="Type a concept query or study question... (e.g. How to solve quadratic equations?)" required></textarea>
+                        </div>
+                        
+                        <!-- AI Auto-Tagging Preview Section -->
+                        <div id="ai-prediction-panel" class="ai-prediction-panel">
+                            <div class="ai-prediction-header">
+                                <span class="ai-label"><i class="fas fa-robot"></i> AI Auto-Tag Recommendation</span>
+                            </div>
+                            <div id="ai-prediction-result" class="ai-prediction-result empty">
+                                Start typing to see AI classification...
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="question-category">Category / Tag</label>
+                            <div class="input-with-button">
+                                <input type="text" id="question-category" placeholder="Select or type a tag..." required>
+                                <div class="tag-dropdown-container">
+                                    <button type="button" id="tag-dropdown-btn" class="btn btn-secondary btn-icon">
+                                        <i class="fas fa-chevron-down"></i>
+                                    </button>
+                                    <ul id="tag-suggestions" class="tag-suggestions-list hidden">
+                                        <!-- Populated dynamically -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fas fa-save"></i> Save Question
+                        </button>
+                    </form>
+                </div>
+
+                <!-- AI ML Model Info Panel -->
+                <div class="card glass-panel">
+                    <div class="card-header">
+                        <h3><i class="fas fa-cogs"></i> Local NLP Classifier</h3>
+                    </div>
+                    <div class="card-body system-stats">
+                        <p class="stats-desc">Powered by Naive Bayes & TF-IDF Cosine Similarity running locally in Express Node.js. No third-party network APIs utilized.</p>
+                        <div class="stats-details">
+                            <div class="stat-line">
+                                <span>Classifier Model:</span>
+                                <strong>natural.BayesClassifier</strong>
+                            </div>
+                            <div class="stat-line">
+                                <span>Stemmer Algorithm:</span>
+                                <strong>Porter Stemmer</strong>
+                            </div>
+                            <div class="stat-line">
+                                <span>Similarity Metric:</span>
+                                <strong>Normalized TF-IDF Cosine</strong>
+                            </div>
+                        </div>
+                        <div class="category-breakdown">
+                            <h4>Database Distribution</h4>
+                            <div id="category-distribution-list" class="distribution-list">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Center Column: Question Explorer -->
+            <div class="workspace-main">
+                <div class="card glass-panel height-full">
+                    <div class="card-header search-header-container">
+                        <h3><i class="fas fa-folder-open"></i> Question Repository</h3>
+                        <div class="search-bar">
+                            <i class="fas fa-search search-icon"></i>
+                            <input type="text" id="search-questions-input" placeholder="Search semantically or filter by text...">
+                            <button id="clear-search-btn" class="clear-search-btn hidden"><i class="fas fa-times"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Category Quick Filters -->
+                    <div class="filters-container">
+                        <span class="filter-label">Filter:</span>
+                        <div id="category-filters" class="filters-list">
+                            <button class="filter-chip active" data-category="all">All</button>
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+
+                    <!-- Questions List -->
+                    <div class="card-body questions-list-container">
+                        <div id="questions-loader" class="loader hidden">
+                            <i class="fas fa-spinner fa-spin"></i> Loading repository...
+                        </div>
+                        <div id="empty-questions-state" class="empty-state hidden">
+                            <i class="fas fa-clipboard-question"></i>
+                            <p>No questions found. Try adding a new study question!</p>
+                        </div>
+                        <div id="questions-list" class="questions-list">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: AI Inspector / Similar Questions -->
+            <div class="workspace-sidebar">
+                <div id="ai-inspector-panel" class="card glass-panel height-full ai-inspector-card inactive">
+                    <div class="card-header">
+                        <h3><i class="fas fa-chart-line"></i> Semantic Inspector</h3>
+                    </div>
+                    
+                    <!-- Inactive State -->
+                    <div id="ai-inspector-inactive" class="inspector-inactive-state">
+                        <i class="fas fa-bolt"></i>
+                        <p>Select any question card to inspect and run semantic similarity comparisons.</p>
+                    </div>
+
+                    <!-- Active State -->
+                    <div id="ai-inspector-active" class="card-body inspector-active-state hidden">
+                        <div class="selected-question-box">
+                            <span class="inspector-section-title">Selected Question</span>
+                            <p id="inspect-question-text" class="inspect-text">"Question text here?"</p>
+                            <div class="inspect-meta">
+                                <span id="inspect-question-tag" class="tag-badge">Category</span>
+                                <span class="creator-meta"><i class="fas fa-user-edit"></i> <span id="inspect-question-creator">Author</span></span>
+                            </div>
+                        </div>
+
+                        <!-- Classification Confidence List -->
+                        <div class="inspector-section">
+                            <span class="inspector-section-title"><i class="fas fa-sliders"></i> Classification Confidence</span>
+                            <div id="inspect-classification-metrics" class="metrics-list">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Semantically Similar List -->
+                        <div class="inspector-section flex-grow">
+                            <span class="inspector-section-title"><i class="fas fa-network-wired"></i> Semantically Similar Questions</span>
+                            <div id="similar-questions-loader" class="loader hidden">
+                                <i class="fas fa-spinner fa-spin"></i> Analyzing vector space...
+                            </div>
+                            <div id="empty-similar-state" class="empty-state hidden">
+                                <i class="fas fa-face-meh"></i>
+                                <p>No matching questions found with >1% similarity score.</p>
+                            </div>
+                            <div id="similar-questions-list" class="similar-list">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
